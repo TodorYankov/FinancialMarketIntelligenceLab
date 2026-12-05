@@ -1,0 +1,3 @@
+Test,Statistic,p_value,Reject_H0
+Jarque-Bera,30483.940195755127,0.0,True
+D'Agostino-Pearson,1058.386644989564,1.4936889922399078e-230,True
