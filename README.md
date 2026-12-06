@@ -1,10 +1,12 @@
 # FinancialMarketIntelligenceLab
 
-An exploratory Data Science research project investigating the relationships between Bitcoin (BTC-USD), the S&P 500 index, the US interest-rate environment, and public search interest in Bitcoin.
+An exploratory Data Science research project investigating financial market relationships, Bitcoin return dynamics, and the statistical adequacy of a Gaussian random walk model. The analysis combines cross-source data validation, exploratory data analysis, statistical inference, and Monte Carlo simulation.
 
 ## Research question
 
 How do Bitcoin and S&P 500 returns and volatility vary over time, and how are they associated with changes in the interest-rate environment and public interest in Bitcoin?
+
+A complementary research question is whether historical Bitcoin log-price dynamics are consistent with a Gaussian random walk with independent and identically distributed increments.
 
 ## Research objectives
 
@@ -14,6 +16,8 @@ How do Bitcoin and S&P 500 returns and volatility vary over time, and how are th
 - Examine public search interest in Bitcoin as an additional analytical variable.
 - Integrate financial and search interest data into a monthly research dataset.
 - Apply statistical hypothesis testing to financial research questions.
+- Evaluate stationarity, serial dependence, return distributions, and volatility clustering.
+- Compare historical Bitcoin returns with a fitted Gaussian random walk using Monte Carlo simulation.
 - Communicate findings through visualizations, statistical evidence, and explicit limitations.
 
 ## Data sources
@@ -37,8 +41,8 @@ Earlier exploratory inputs include historical Bitcoin price data and Binance BTC
 
 | File | Description |
 | --- | --- |
-| `bitcoin-price-history.csv` | Historical Bitcoin prices |
-| `btc_1d_data_2018_to_2025.csv` | Historical Bitcoin OHLCV data |
+| `bitcoin-price-history.csv` | Historical Bitcoin prices (original provider unverified) |
+| `btc_1d_data_2018_to_2025.csv` | Historical Binance BTC/USDT OHLCV data |
 | `btc_usd_yahoo.csv` | Exploratory Bitcoin USD dataset |
 | `btc_usd_yahoo_2018_2026.csv` | Main Bitcoin USD dataset |
 | `google_trends_bitcoin.csv` | Bitcoin search interest |
@@ -60,6 +64,8 @@ The dataset integrates information from four main research variables:
 - US 10-year Treasury yield (DGS10).
 - Google Trends Bitcoin search interest.
 
+The monthly dataset contains 106 months (January 2018–October 2026) and 15 columns, yielding 105 paired monthly return observations.
+
 ## Research workflow
 
 | Stage | Notebook | Focus |
@@ -67,8 +73,9 @@ The dataset integrates information from four main research variables:
 | 01 | [Data Exploration](notebooks/01_data_exploration.ipynb) | Initial exploration, descriptive analysis, daily returns, and data acquisition |
 | 02 | [Market Data Validation](notebooks/02_market_data_validation.ipynb) | Data quality, validation, temporal alignment, and monthly dataset preparation |
 | 03 | [Hypothesis Testing](notebooks/03_hypothesis_testing.ipynb) | Statistical hypothesis testing and interpretation |
+| 04 | [Random Walk Simulation](notebooks/04_random_walk_simulation.ipynb) | Stationarity, serial dependence, distribution analysis, and Monte Carlo model evaluation |
 
-The notebooks form a progressive research workflow, from data exploration and validation to statistical inference.
+The notebooks form a progressive research workflow, from data exploration and validation to statistical inference and stochastic model evaluation.
 
 ### Stage 01 - Data Exploration
 
@@ -88,6 +95,8 @@ The notebooks form a progressive research workflow, from data exploration and va
 - Historical coverage assessment.
 - Temporal alignment of multiple data sources.
 - Monthly dataset preparation.
+- Pearson and Spearman correlations, rolling correlations, and serial dependence diagnostics.
+- Moving-block bootstrap confidence intervals using 10,000 resamples per block length.
 
 ### Stage 03 - Hypothesis Testing
 
@@ -98,10 +107,20 @@ The notebooks form a progressive research workflow, from data exploration and va
 - Confidence intervals.
 - Interpretation of statistical evidence.
 - Discussion of assumptions and limitations.
+- Ordinary least squares regression with Newey–West uncertainty estimates and lag sensitivity analysis.
 
 The statistical methodology considers null and alternative hypotheses, significance levels, p-values, confidence intervals, test assumptions, and practical interpretation.
 
 The choice of statistical test depends on the research question and the properties of the data.
+
+### Stage 04 - Random Walk Simulation
+
+- Daily log-price and log-return transformations.
+- ADF and KPSS stationarity tests.
+- ACF, PACF, and Ljung–Box diagnostics for returns and squared returns.
+- Distribution and normality analysis.
+- Gaussian random walk calibration and 10,000 Monte Carlo realizations.
+- Multiple-comparison adjustment and export of statistical results.
 
 ## Project structure
 
@@ -121,12 +140,14 @@ FinancialMarketIntelligenceLab/
 |   |   `-- treasury_10y_fred.csv
 |   |
 |   `-- processed/
-|       `-- market_monthly_2018_2026.csv
+|       |-- market_monthly_2018_2026.csv
+|       `-- random_walk/
 |
 |-- notebooks/
 |   |-- 01_data_exploration.ipynb
 |   |-- 02_market_data_validation.ipynb
-|   `-- 03_hypothesis_testing.ipynb
+|   |-- 03_hypothesis_testing.ipynb
+|   `-- 04_random_walk_simulation.ipynb
 |
 |-- src/
 |-- tests/
@@ -147,6 +168,7 @@ Raw and processed datasets are stored locally and excluded from Git version cont
 - **Matplotlib** - data visualization.
 - **seaborn** - statistical visualization and exploratory data analysis.
 - **SciPy** - statistical analysis and hypothesis testing.
+- **statsmodels** - stationarity tests and time series diagnostics.
 - **yfinance** - financial data acquisition.
 - **Git and GitHub** - version control and project management.
 
@@ -155,7 +177,7 @@ Raw and processed datasets are stored locally and excluded from Git version cont
 From the project directory, install the baseline dependencies:
 
 ```bash
-python -m pip install pandas numpy matplotlib seaborn yfinance scipy notebook
+python -m pip install pandas numpy matplotlib seaborn yfinance scipy statsmodels notebook
 ```
 
 Launch Jupyter:
@@ -170,16 +192,17 @@ Run the notebooks in numerical order:
 1. `01_data_exploration.ipynb`
 2. `02_market_data_validation.ipynb`
 3. `03_hypothesis_testing.ipynb`
+4. `04_random_walk_simulation.ipynb`
 
 Some preliminary sections require earlier input files. Ensure that the required datasets are available in `data/raw/`.
 
-The second notebook generates the processed monthly dataset required by the third notebook.
+The second notebook generates the processed monthly dataset required by the third notebook. The fourth notebook uses the daily Yahoo Finance Bitcoin dataset and exports results to `data/processed/random_walk/`.
 
 The dependency list is a starting point rather than a verified, version-pinned environment. Reproducibility will be improved during development.
 
 ## Project status
 
-**Updated: 26 November 2026**
+**Updated: 6 December 2026**
 
 - [x] Initial data exploration and daily returns
 - [x] Preliminary Binance OHLCV validation
@@ -188,7 +211,10 @@ The dependency list is a starting point rather than a verified, version-pinned e
 - [x] Integration of Google Trends data
 - [x] Monthly research dataset preparation
 - [x] Hypothesis testing notebook
-- [ ] Consolidate visual evidence, statistical findings, and limitations
+- [x] Random walk and Monte Carlo model evaluation
+- [x] Export of random walk research results
+- [x] Consolidate principal statistical findings in the README
+- [ ] Review and consolidate notebook presentation
 - [ ] Improve reproducibility and reusable code
 - [ ] Expand automated data validation
 - [ ] Evaluate Machine Learning approaches
@@ -202,6 +228,7 @@ The dependency list is a starting point rather than a verified, version-pinned e
 - Evaluate additional visualization and image-based techniques where they serve the research question.
 - Develop reusable Python modules for data processing and statistical analysis.
 - Introduce automated data quality and validation tests.
+- Investigate Student’s t-distributed innovations, ARCH/GARCH models, and time-varying volatility as possible extensions.
 - Explore forecasting using Machine Learning in a later course stage, with appropriate time-aware validation.
 - Evaluate forecasting models against suitable baseline models.
 
@@ -218,3 +245,115 @@ Price forecasting is not implemented at this stage.
 - Historical relationships may change over time.
 - Historical financial performance does not guarantee future results.
 - No forecasting performance or trading profitability is claimed.
+- The monthly hypothesis was formulated after exploratory inspection of the same sample.
+- Monte Carlo parameters are fitted in-sample; selected statistics and tail directions are exploratory.
+- Conventional statistical tests may be affected by heteroskedasticity and temporal dependence.
+
+## Key empirical findings
+
+### Monthly market relationships
+
+| Metric | Result |
+| --- | ---: |
+| Paired monthly returns (February 2018–October 2026) | 105 |
+| Bitcoin monthly return standard deviation | 19.13% |
+| S&P 500 monthly return standard deviation | 4.69% |
+| BTC–S&P 500 Pearson correlation | 0.400 |
+| BTC–S&P 500 Spearman correlation | 0.433 |
+| 24-month rolling Pearson correlation range | -0.049 to 0.614 |
+| Search interest vs. signed BTC returns (Pearson) | -0.010 |
+| Search interest vs. absolute BTC returns (Pearson) | 0.170 |
+
+Bitcoin monthly returns were approximately 4.1 times as variable as S&P 500 returns in the observed sample. The positive market association varied over time. Search interest showed little association with signed returns and only a weak positive association with absolute returns, which are not equivalent to realized volatility. Bitcoin returns had near-zero correlations with Treasury yield changes.
+
+### Statistical uncertainty
+
+| Moving-block bootstrap block length | Approximate 95% correlation interval |
+| --- | --- |
+| 3 months | [0.203, 0.570] |
+| 6 months | [0.196, 0.565] |
+| 12 months | [0.184, 0.574] |
+
+The main OLS regression with six Newey–West lags estimates a slope of 1.633, with a 95% confidence interval of [0.997, 2.270] and a two-sided p-value of 4.956 × 10⁻⁷. A one-percentage-point higher S&P 500 return is associated with a 1.633-percentage-point higher fitted Bitcoin return. Slope intervals also exclude zero with three and twelve lags.
+
+These results support a positive contemporaneous association under the examined methods and settings. They are exploratory, use the same sample, and do not establish causality or predictive performance.
+
+## Bitcoin Random Walk and Monte Carlo Analysis
+
+### Research Objective
+
+This analysis investigates whether Bitcoin's historical
+log-price dynamics are consistent with a Gaussian random
+walk with independent and identically distributed increments.
+
+The objective is not to predict future Bitcoin prices,
+but to evaluate the statistical adequacy and limitations
+of a classical stochastic market model.
+
+### Methodology
+
+- Daily Bitcoin prices from January 1, 2018 to November 17, 2026
+- 3,243 daily price observations
+- 3,242 logarithmic returns
+- Augmented Dickey-Fuller (ADF) test
+- KPSS stationarity test
+- Autocorrelation and partial autocorrelation analysis
+- Ljung-Box tests on returns and squared returns
+- Distribution and normality analysis
+- Gaussian random walk simulation
+- 10,000 Monte Carlo simulations, each with 3,242 returns (32,420,000 simulated returns)
+- Bonferroni correction for multiple comparisons
+
+### Key Findings
+
+| Metric | Historical | Simulated Mean |
+|---|---:|---:|
+| Skewness | -0.941039 | 0.000454 |
+| Excess Kurtosis | 14.928848 | 0.000409 |
+| Minimum Log Return | -0.464730 | -0.118493 |
+| Maximum Log Return | 0.171821 | 0.119486 |
+| Squared Return ACF(1) | 0.077740 | -0.000202 |
+
+All five historical statistics fall outside their
+respective 95% Monte Carlo reference intervals and remain
+statistically significant after Bonferroni correction.
+
+### Scientific Interpretation
+
+The stationarity tests are consistent with non-stationary
+log prices and stationary logarithmic returns.
+
+However, historical Bitcoin returns exhibit:
+
+- Heavy-tailed distributions
+- Negative skewness
+- Extreme market movements
+- Volatility clustering
+- Non-Gaussian statistical behavior
+
+These findings provide evidence against the simple
+Gaussian random walk model.
+
+They do not establish that future Bitcoin prices
+or returns can be reliably predicted.
+
+The simulation is calibrated using historical data
+and represents an in-sample statistical model evaluation,
+not an out-of-sample forecasting experiment.
+
+### Research Outputs
+
+Notebook:
+
+- `notebooks/04_random_walk_simulation.ipynb`
+
+Exported research results:
+
+- `data/processed/random_walk/`
+
+The output directory contains nine CSV files with
+statistical tests, model parameters, simulation results
+and comparative research findings.
+## Overall research conclusion
+
+The analysis identifies a positive but time-varying contemporaneous association between Bitcoin and S&P 500 monthly returns. Daily Bitcoin returns exhibit heavy tails, asymmetry, and volatility clustering that are not adequately reproduced by the fitted Gaussian random walk with independent and identically distributed increments. These findings motivate further statistical investigation without implying reliable price predictability. Randomness and statistical dependence can coexist in financial time series.
