@@ -172,33 +172,68 @@ Raw and processed datasets are stored locally and excluded from Git version cont
 - **yfinance** - financial data acquisition.
 - **Git and GitHub** - version control and project management.
 
-## Running the notebooks
+## Environment setup and reproducibility
 
-From the project directory, install the baseline dependencies:
+The project uses Python 3.12.16 in a dedicated Conda environment named `financial-ds`.
+
+### 1. Create and activate the environment
+
+From an Anaconda Prompt or a terminal with Conda configured, run:
 
 ```bash
-python -m pip install pandas numpy matplotlib seaborn yfinance scipy statsmodels notebook
+conda create -n financial-ds python=3.12.16 -y
+conda activate financial-ds
 ```
 
-Launch Jupyter:
+### 2. Install dependencies
+
+```bash
+python -m pip install numpy==2.5.5 pandas==3.1.2 matplotlib==3.11.2 seaborn==0.13.2 scipy==1.18.1 statsmodels==0.15.0 yfinance==1.8.0 notebook==7.6.6 ipykernel==7.4.0
+```
+
+These are the versions installed in the current development environment. Full compatibility testing across all four notebooks is in progress. A separate `requirements.txt` will be finalized after testing.
+
+### 3. Register the Jupyter kernel
+
+```bash
+python -m ipykernel install --user --name financial-ds --display-name "Python (financial-ds)"
+```
+
+### 4. Launch Jupyter or configure PyCharm
+
+From the project directory, launch Jupyter:
 
 ```bash
 cd notebooks
-jupyter notebook
+python -m notebook
 ```
 
-Run the notebooks in numerical order:
+In Jupyter, select **Python (financial-ds)** using the kernel selector. In PyCharm, configure the existing `financial-ds` Conda environment as the project Python interpreter and select the corresponding notebook kernel.
+
+Verify the active notebook environment with a temporary code cell:
+
+```python
+import sys
+print(sys.executable)
+print(sys.version)
+```
+
+The executable should belong to the `financial-ds` environment and the Python version should be 3.12.16. Remove the temporary cell after verification.
+
+### 5. Run the notebooks
+
+Restart the kernel and run all cells in each notebook in numerical order:
 
 1. `01_data_exploration.ipynb`
 2. `02_market_data_validation.ipynb`
 3. `03_hypothesis_testing.ipynb`
 4. `04_random_walk_simulation.ipynb`
 
-Some preliminary sections require earlier input files. Ensure that the required datasets are available in `data/raw/`.
+Ensure that the required input datasets are available in `data/raw/` before execution. Raw and processed datasets are excluded from Git, so cloning the repository alone does not provide the complete input data.
 
 The second notebook generates the processed monthly dataset required by the third notebook. The fourth notebook uses the daily Yahoo Finance Bitcoin dataset and exports results to `data/processed/random_walk/`.
 
-The dependency list is a starting point rather than a verified, version-pinned environment. Reproducibility will be improved during development.
+As of 6 December 2026, notebooks 01 and 04 have been executed successfully in the new environment. Notebook 04 has sequential execution counts, no saved execution errors, and a successful export of nine CSV files. Fresh execution of notebooks 02 and 03 in this environment and complete data reproducibility remain to be verified.
 
 ## Project status
 
@@ -214,7 +249,9 @@ The dependency list is a starting point rather than a verified, version-pinned e
 - [x] Random walk and Monte Carlo model evaluation
 - [x] Export of random walk research results
 - [x] Consolidate principal statistical findings in the README
-- [ ] Review and consolidate notebook presentation
+- [x] Review and consolidate Notebook 04 presentation
+- [x] Validate Notebook 04 execution and verify nine CSV exports
+- [ ] Complete presentation and fresh-kernel validation of the remaining notebooks
 - [ ] Improve reproducibility and reusable code
 - [ ] Expand automated data validation
 - [ ] Evaluate Machine Learning approaches
@@ -304,6 +341,20 @@ of a classical stochastic market model.
 - 10,000 Monte Carlo simulations, each with 3,242 returns (32,420,000 simulated returns)
 - Bonferroni correction for multiple comparisons
 
+### Stationarity and serial dependence
+
+| Time series | ADF statistic | ADF p-value | KPSS statistic | KPSS p-value | Interpretation |
+|---|---:|---:|---:|---:|---|
+| Closing price | -1.259366 | 0.647551 | 6.416933 | < 0.01 | Evidence of non-stationarity |
+| Log price | -0.877091 | 0.795423 | 6.927236 | < 0.01 | Evidence of non-stationarity |
+| Log returns | -19.908594 | < 0.000001 | 0.109739 | > 0.10 | Consistent with level stationarity |
+
+The KPSS p-values are outside the interpolation table boundaries; the ADF p-value for log returns rounds to zero at six decimal places. The tests use a 5% significance level and a constant-only specification.
+
+Linear autocorrelations in daily log returns are generally weak. The Ljung–Box test rejects at lags 5, 10 and 40 before adjustment; only lag 5 (p = 0.006295) remains significant after Bonferroni correction (adjusted alpha = 0.01). For squared returns, all five tested lag horizons remain significant after correction, consistent with volatility clustering.
+
+Both the Jarque–Bera and D’Agostino–Pearson tests reject normality under their standard reference assumptions. These diagnostics do not establish out-of-sample predictability.
+
 ### Key Findings
 
 | Metric | Historical | Simulated Mean |
@@ -353,7 +404,21 @@ Exported research results:
 
 The output directory contains nine CSV files with
 statistical tests, model parameters, simulation results
-and comparative research findings.
+and comparative research findings. The latest saved notebook output confirms the following exports:
+
+| File | Rows |
+|---|---:|
+| `data_quality_report.csv` | 7 |
+| `stationarity_results.csv` | 3 |
+| `ljung_box_returns.csv` | 5 |
+| `ljung_box_squared_returns.csv` | 5 |
+| `distribution_statistics.csv` | 5 |
+| `normality_tests.csv` | 2 |
+| `monte_carlo_simulations.csv` | 10,000 |
+| `monte_carlo_comparison.csv` | 5 |
+| `model_parameters.csv` | 9 |
+
+
 ## Overall research conclusion
 
 The analysis identifies a positive but time-varying contemporaneous association between Bitcoin and S&P 500 monthly returns. Daily Bitcoin returns exhibit heavy tails, asymmetry, and volatility clustering that are not adequately reproduced by the fitted Gaussian random walk with independent and identically distributed increments. These findings motivate further statistical investigation without implying reliable price predictability. Randomness and statistical dependence can coexist in financial time series.
